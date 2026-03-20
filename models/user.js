@@ -61,9 +61,13 @@ schema.pre("save", async function () {
     } else if (!validator.isAlphanumeric(user.password)) {
       message = "密碼需為英數字";
     }
+    // 修改 model 裡 pre("save") 的部分
     if (message) {
-      const error = new Error.ValidationError();
-      error.addError("password", new Error.ValidatorError({ message }));
+      const error = new Error(message);
+      error.name = "ValidationError";
+      error.errors = {
+        [user.isModified("password") ? "password" : "tokens"]: { message },
+      };
       throw error;
     }
 
